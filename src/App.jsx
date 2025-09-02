@@ -7,7 +7,7 @@ import Packages from "./pages/Packages";
 import ImportData from "./pages/ImportData";
 import Alerts from "./pages/Alerts";
 import { getToken } from "./services/auth";
-import FlowNav from "./components/layout/FlowNav"; // ojo con la ruta
+import FlowNav from "./components/layout/FlowNav"; 
 
 function PrivateRoute({ children }) {
   const token = getToken();

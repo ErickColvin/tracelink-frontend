@@ -1,10 +1,8 @@
 // Cliente API con modo DEMO (sin backend).
-// Si VITE_DEMO=1, se usa una BD en memoria y endpoints simulados.
-
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000'
 const DEMO = String(import.meta.env.VITE_DEMO || '') === '1'
 
-// ---------------- MOCK DB EN MEMORIA ----------------
+
 const mockdb = (() => {
   const uid = () => Math.random().toString(36).slice(2, 10)
 
@@ -44,6 +42,12 @@ const mockdb = (() => {
       const i = products.findIndex(x => x._id === id); if (i === -1) return null
       products[i] = { ...products[i], ...data }; stockAlertIfNeeded(products[i]); return products[i]
     },
+    deleteProduct(id) {
+      const i = products.findIndex(x => x._id === id);
+      if (i === -1) return false;
+      products.splice(i, 1);
+      return true;
+},
     createPackage({ code, productId, status = 'received', location }) {
       const product = products.find(p => p._id === productId)
       if (!product) throw new Error('Product not found')
@@ -95,10 +99,21 @@ export async function api(path, { method = 'GET', token, body, file } = {}) {
     const term = (q.q || '').toLowerCase()
     const items = mockdb.products.filter(p => !term || p.name.toLowerCase().includes(term) || p.sku.toLowerCase().includes(term))
     return { items, total: items.length }
-  }
+}
   if (url.pathname === '/api/products' && method === 'POST') {
     return mockdb.createProduct(body)
-  }
+}
+// PUT /api/products/:id  (editar por _id)
+  if (url.pathname.startsWith('/api/products/') && method === 'PUT') {
+  const id = url.pathname.split('/')[3]; // '/api/products/:id' -> índice 3
+  return mockdb.updateProduct(id, body);
+}
+// DELETE /api/products/:id  (eliminar por _id)
+if (url.pathname.startsWith('/api/products/') && method === 'DELETE') {
+  const id = url.pathname.split('/')[3];
+  mockdb.deleteProduct(id);
+  return { ok: true };
+}
 
   // PACKAGES
   if (url.pathname === '/api/packages' && method === 'GET') {
